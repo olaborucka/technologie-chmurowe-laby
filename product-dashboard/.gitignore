@@ -1,5 +1,8 @@
-# Wrażliwe dane – NIGDY nie commituj
+# Konfiguracja lokalna – NIE commituj
 .env
+.env.local
+
+# Sekrety – NIE commituj
 secrets/
 
 # Zależności Node.js

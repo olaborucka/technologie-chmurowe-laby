@@ -1,0 +1,75 @@
+# docker-compose.prod.yml – PROD
+# Użycie: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Dodaje: limity zasobów, json-file logging, port 80 dla nginx
+# NIE zawiera: portu 5432, bind mountów
+
+services:
+
+  nginx:
+    ports:
+      - "80:80"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend_1:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend_2:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+
+  worker:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

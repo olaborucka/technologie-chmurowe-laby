@@ -1,0 +1,24 @@
+# docker-compose.override.yml – DEV (ładowany automatycznie przy docker compose up)
+# Dodaje: porty na hosta, bind mounty kodu źródłowego
+
+services:
+
+  nginx:
+    ports:
+      - "80:80"
+
+  postgres:
+    ports:
+      - "5432:5432"
+
+  backend_1:
+    volumes:
+      - ./backend/server.js:/app/server.js:ro
+
+  backend_2:
+    volumes:
+      - ./backend/server.js:/app/server.js:ro
+
+  worker:
+    volumes:
+      - ./worker/worker.js:/app/worker.js:ro
