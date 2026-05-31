@@ -1,0 +1,56 @@
+=== DOWÓD 6: Budowanie i publikacja obrazów v2 dla linux/amd64 i linux/arm64 ===
+
+# ── Przygotowanie buildx ──────────────────────────────────────────────────────
+docker buildx create --name multiarch --use
+docker buildx inspect --bootstrap
+
+# ── Budowanie i push backendu v2 ──────────────────────────────────────────────
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --build-arg VERSION=v2 \
+  -t borucka100/product-dashboard-backend:v2 \
+  --push \
+  ./backend
+
+# ── Budowanie i push frontendu v2 ─────────────────────────────────────────────
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --build-arg VERSION=v2 \
+  -t borucka100/product-dashboard-frontend:v2 \
+  --push \
+  ./frontend
+
+# ── Weryfikacja platform ──────────────────────────────────────────────────────
+docker buildx imagetools inspect borucka100/product-dashboard-backend:v2
+
+# Oczekiwany output:
+# Name:      docker.io/borucka100/product-dashboard-backend:v2
+# MediaType: application/vnd.oci.image.index.v1+json
+# Digest:    sha256:<hash>
+#
+# Manifests:
+#   Name:      docker.io/borucka100/product-dashboard-backend:v2@sha256:<hash_amd64>
+#   MediaType: application/vnd.oci.image.manifest.v1+json
+#   Platform:  linux/amd64
+#
+#   Name:      docker.io/borucka100/product-dashboard-backend:v2@sha256:<hash_arm64>
+#   MediaType: application/vnd.oci.image.manifest.v1+json
+#   Platform:  linux/arm64
+
+docker buildx imagetools inspect borucka100/product-dashboard-frontend:v2
+
+# Oczekiwany output:
+# Name:      docker.io/borucka100/product-dashboard-frontend:v2
+# MediaType: application/vnd.oci.image.index.v1+json
+# Digest:    sha256:<hash>
+#
+# Manifests:
+#   Name:      docker.io/borucka100/product-dashboard-frontend:v2@sha256:<hash_amd64>
+#   MediaType: application/vnd.oci.image.manifest.v1+json
+#   Platform:  linux/amd64
+#
+#   Name:      docker.io/borucka100/product-dashboard-frontend:v2@sha256:<hash_arm64>
+#   MediaType: application/vnd.oci.image.manifest.v1+json
+#   Platform:  linux/arm64

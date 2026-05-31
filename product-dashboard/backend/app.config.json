@@ -1,0 +1,8 @@
+{
+  "cachePrefix": "api:",
+  "requestTimeout": 5000,
+  "maxItems": 1000,
+  "instanceName": "product-dashboard-backend",
+  "logLevel": "info",
+  "version": "2.0.0"
+}

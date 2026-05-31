@@ -1,0 +1,11 @@
+# Wrażliwe dane – NIGDY nie commituj
+.env
+secrets/
+
+# Zależności Node.js
+node_modules/
+backend/node_modules/
+worker/node_modules/
+
+# Logi
+*.log

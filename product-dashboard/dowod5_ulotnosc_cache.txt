@@ -1,0 +1,35 @@
+=== DOWÓD 5: Ulotność cache po restarcie kontenera Redis ===
+
+# 1. Pierwsze żądanie → MISS (brak wpisu w cache)
+curl -si http://localhost:3000/api/stats | grep -E "X-Cache|productCount"
+# Output:
+# X-Cache: MISS
+# "productCount":1
+
+# 2. Drugie żądanie w ciągu 10 s → HIT (odpowiedź z cache)
+curl -si http://localhost:3000/api/stats | grep "X-Cache"
+# Output:
+# X-Cache: HIT
+
+# 3. Zatrzymaj i usuń kontener Redis (bez persystencji – dane tracone)
+docker stop redis && docker rm redis
+
+# 4. Uruchom Redis od nowa (pusty cache)
+docker run -d \
+  --name redis \
+  --network product-net \
+  redis:7-alpine
+
+# 5. Żądanie tuż po restarcie → znów MISS (cache pusty)
+sleep 2
+curl -si http://localhost:3000/api/stats | grep "X-Cache"
+# Output:
+# X-Cache: MISS
+
+# 6. Kolejne żądanie → HIT (nowy wpis w cache)
+curl -si http://localhost:3000/api/stats | grep "X-Cache"
+# Output:
+# X-Cache: HIT
+
+# Wniosek: Redis nie używa named volume – cache jest ulotny i po restarcie
+# kontenera wszystkie wpisy znikają (pierwszy request zawsze daje MISS).

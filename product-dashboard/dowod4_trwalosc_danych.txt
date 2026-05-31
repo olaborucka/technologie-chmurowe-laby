@@ -1,0 +1,36 @@
+=== DOWÓD 4: Trwałość danych po restarcie kontenera PostgreSQL ===
+
+# 1. Dodaj produkt do bazy
+curl -s -X POST http://localhost:3000/api/items \
+  -H "Content-Type: application/json" \
+  -d '{"name":"TestowyProdukt"}' | jq
+# Output:
+# { "id": 1, "name": "TestowyProdukt" }
+
+# 2. Sprawdź listę produktów
+curl -s http://localhost:3000/api/items | jq
+# Output:
+# [ { "id": 1, "name": "TestowyProdukt" } ]
+
+# 3. Zatrzymaj i usuń kontener PostgreSQL
+docker stop postgres && docker rm postgres
+
+# 4. Uruchom PostgreSQL ponownie (ten sam named volume pgdata)
+docker run -d \
+  --name postgres \
+  --network product-net \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=products \
+  -v pgdata:/var/lib/postgresql/data \
+  postgres:15-alpine
+
+# 5. Poczekaj na gotowość (~5 s), a następnie zrestartuj backend
+sleep 8 && docker restart backend
+
+# 6. Sprawdź dane po restarcie
+curl -s http://localhost:3000/api/items | jq
+# Output (dane PRZETRWAŁY restart):
+# [ { "id": 1, "name": "TestowyProdukt" } ]
+
+# Wniosek: named volume pgdata przechowuje dane niezależnie od cyklu życia kontenera.
